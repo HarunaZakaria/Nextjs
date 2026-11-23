@@ -228,7 +228,7 @@ export default function Home() {
             <div className="section-title-row management-heading reveal-on-scroll">
               <div>
                 <p className="eyebrow">Our school leadership and staff</p>
-                <h2 id="management-title">Meet our school team.</h2>
+                <h2 id="management-title">Meet our school staff.</h2>
               </div>
               <p className="section-description">
                 Our headteacher, assistant headteacher, and staff support the
