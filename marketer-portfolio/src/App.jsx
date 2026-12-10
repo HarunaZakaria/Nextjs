@@ -1,7 +1,9 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
-import { Routes, Route, NavLink, Link, useLocation, useParams } from 'react-router-dom'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useScroll, useSpring, useInView, animate } from 'framer-motion'
-import { Helmet } from 'react-helmet-async'
 
 /* ✏️ EDIT YOUR CONTENT HERE */
 const site = { name: 'Harunzy', role: 'Digital Marketing Strategist', url: 'https://www.alexmorgan.com', email: 'zakariaharuna@gmail.com', form: 'https://formspree.io/f/YOUR_ID' }
@@ -26,15 +28,6 @@ const skills = [['SEO', 95], ['Google and Meta Ads', 92], ['Email automation', 8
 const timeline = [['2022 to now', 'Independent strategist', 'Growth retainers for e-commerce and SaaS brands.'], ['2019 to 2022', 'Senior marketer, Pixel & Pine Agency', 'Led a team of 6 across SEO and paid media.'], ['2017 to 2019', 'SEO specialist, ShopBridge', 'Grew organic traffic from 20k to 310k visits a month.']]
 const tools = ['Google Analytics 4', 'Search Console', 'Semrush', 'Ahrefs', 'Google Ads', 'Meta Ads', 'Klaviyo', 'HubSpot', 'Looker Studio', 'Hotjar']
 
-const SEO = ({ title, desc, path = '' }) => (
-  <Helmet>
-    <title>{title} | {site.name}</title>
-    <meta name="description" content={desc} />
-    <link rel="canonical" href={site.url + path} />
-    <meta property="og:title" content={title} /><meta property="og:description" content={desc} /><meta property="og:url" content={site.url + path} />
-  </Helmet>
-)
-
 function Counter({ to, suffix }) {
   const ref = useRef(null); const inView = useInView(ref, { once: true })
   useEffect(() => {
@@ -58,25 +51,25 @@ function Serp() {
         <small>{site.url.replace('https://', '')} › home</small>
         <h3>{site.name}: {site.role}</h3>
         <p>★★★★★ 5.0 · 120+ campaigns · 250% average organic growth. SEO, paid ads and email that pay for themselves.</p>
-        <div className="slinks">{nav.map(([to, l]) => <Link key={to} to={to} tabIndex={-1}>{l}</Link>)}</div>
+        <div className="slinks">{nav.map(([to, l]) => <Link key={to} href={to} tabIndex={-1}>{l}</Link>)}</div>
       </motion.div>
     </div>
   )
 }
 
 function Header() {
-  const [open, setOpen] = useState(false); const { pathname } = useLocation()
+  const [open, setOpen] = useState(false); const pathname = usePathname()
   const { scrollYProgress } = useScroll(); const w = useSpring(scrollYProgress, { stiffness: 120, damping: 25 })
   useEffect(() => setOpen(false), [pathname])
   return (
     <header className="header">
       <motion.div className="progress" style={{ scaleX: w }} />
       <div className="wrap bar">
-        <Link to="/" className="logo">{site.name}</Link>
+        <Link href="/" className="logo">{site.name}</Link>
         <button className="burger" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}><i /><i /></button>
         <nav className={open ? 'open' : ''} aria-label="Main">
-          {nav.map(([to, l]) => <NavLink key={to} to={to}>{l}</NavLink>)}
-          <Link to="/contact" className="btn sm">Book a call</Link>
+          {nav.map(([to, l]) => <Link key={to} href={to} className={pathname === to ? 'active' : ''}>{l}</Link>)}
+          <Link href="/contact" className="btn sm">Book a call</Link>
         </nav>
       </div>
     </header>
@@ -85,12 +78,11 @@ function Header() {
 
 const Home = () => (
   <>
-    <SEO title="Digital Marketing Strategist for SEO, Paid Ads and Email" desc="Digital marketer with 120+ campaigns and $48M in ad spend managed. Grow organic traffic, lower acquisition cost and increase revenue." />
     <section className="wrap hero">
       <div>
         <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }}>I help brands get found, clicked and remembered.</motion.h1>
         <p className="lead">Digital marketing strategy and hands-on execution across search, paid media, social and email, measured in revenue.</p>
-        <div className="row"><Link to="/contact" className="btn">Get a free strategy call</Link><Link to="/work" className="btn ghost">See the results</Link></div>
+        <div className="row"><Link href="/contact" className="btn">Get a free strategy call</Link><Link href="/work" className="btn ghost">See the results</Link></div>
       </div>
       <Serp />
     </section>
@@ -99,19 +91,18 @@ const Home = () => (
     <section className="wrap sec">
       <h2>What I do</h2>
       <ul className="rows">{services.slice(0, 4).map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
-      <Link to="/services" className="link">All services</Link>
+      <Link href="/services" className="link">All services</Link>
     </section>
     <section className="wrap sec">
       <h2>Kind words</h2>
       <div className="quotes">{quotes.map(([q, a]) => <blockquote key={a}><p>“{q}”</p><cite>{a}</cite></blockquote>)}</div>
     </section>
-    <section className="wrap cta"><h2>Ready to be result number one?</h2><Link to="/contact" className="btn">Start a project</Link></section>
+    <section className="wrap cta"><h2>Ready to be result number one?</h2><Link href="/contact" className="btn">Start a project</Link></section>
   </>
 )
 
 const About = () => (
   <section className="wrap sec page">
-    <SEO title="About" desc="Seven years of SEO, paid media and lifecycle marketing for e-commerce and SaaS brands." path="/about" />
     <h1>Marketing that answers to the numbers.</h1>
     <p className="lead">I'm {site.name}, a digital marketer with seven years of experience. I work with founders and in-house teams who want a clear plan, honest reporting and growth they can trace to revenue.</p>
     <div className="two">
@@ -124,7 +115,6 @@ const About = () => (
 
 const Services = () => (
   <section className="wrap sec page">
-    <SEO title="Services" desc="SEO, paid ads, social media, email automation, content marketing and conversion optimisation." path="/services" />
     <h1>Services</h1>
     <ul className="rows">{services.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
     <h2>How we work</h2>
@@ -136,14 +126,13 @@ function Work() {
   const [f, setF] = useState('All'); const cats = ['All', ...new Set(cases.map(c => c.cat))]
   return (
     <section className="wrap sec page">
-      <SEO title="Case Studies" desc="Real marketing results: +312% organic revenue, -41% cost per demo and 1.2M organic reach." path="/work" />
       <h1>Case studies</h1>
       <div className="chips" role="group" aria-label="Filter by channel">{cats.map(c => <button key={c} className={c === f ? 'on' : ''} aria-pressed={c === f} onClick={() => setF(c)}>{c}</button>)}</div>
       <motion.div layout className="cases">
         <AnimatePresence mode="popLayout">
           {cases.filter(c => f === 'All' || c.cat === f).map(c => (
             <motion.article layout key={c.client} initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }}>
-              <Link className="case-link" to={`/work/${c.slug}`} aria-label={`Read the ${c.client} case study`}>
+              <Link className="case-link" href={`/work/${c.slug}`} aria-label={`Read the ${c.client} case study`}>
                 <strong>{c.result}</strong><span>{c.label}</span><h3>{c.client}</h3><p>{c.text}</p><b>Read case study →</b>
               </Link>
             </motion.article>))}
@@ -153,14 +142,12 @@ function Work() {
   )
 }
 
-function CaseStudy() {
-  const { slug } = useParams()
+function CaseStudy({ slug }) {
   const c = cases.find(item => item.slug === slug)
   if (!c) return <NotFound />
   return (
     <section className="wrap sec page case-study">
-      <SEO title={`${c.client} Case Study`} desc={`${c.result} ${c.label}. ${c.text}`} path={`/work/${c.slug}`} />
-      <Link className="back-link" to="/work">← All case studies</Link>
+      <Link className="back-link" href="/work">← All case studies</Link>
       <p className="eyebrow">{c.cat} · Selected work</p>
       <h1>{c.client}</h1>
       <p className="lead">{c.text}</p>
@@ -171,7 +158,7 @@ function CaseStudy() {
       </div>
       <h2>Outcomes</h2>
       <div className="outcomes">{c.outcomes.map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
-      <div className="cta case-cta"><h2>Want results like these?</h2><Link to="/contact" className="btn">Start a project</Link></div>
+      <div className="cta case-cta"><h2>Want results like these?</h2><Link href="/contact" className="btn">Start a project</Link></div>
     </section>
   )
 }
@@ -193,7 +180,6 @@ function Contact() {
   }
   return (
     <section className="wrap sec page">
-      <SEO title="Contact" desc="Book a free 30-minute marketing strategy call." path="/contact" />
       <h1>Let's talk growth.</h1>
       <p className="lead">Tell me about your goals. I reply within one working day, or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
       <form onSubmit={send}>
@@ -213,22 +199,26 @@ function Contact() {
   )
 }
 
-const NotFound = () => <section className="wrap sec page"><Helmet><meta name="robots" content="noindex" /><title>Page not found</title></Helmet><h1>Page not found</h1><Link to="/" className="btn">Back to home</Link></section>
+const NotFound = () => <section className="wrap sec page"><h1>Page not found</h1><Link href="/" className="btn">Back to home</Link></section>
 
 export default function App() {
-  const loc = useLocation()
+  const pathname = usePathname()
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [loc.pathname])
+  }, [pathname])
+  const segments = pathname.split('/').filter(Boolean)
+  let page
+  if (pathname === '/') page = <Home />
+  else if (pathname === '/about') page = <About />
+  else if (pathname === '/services') page = <Services />
+  else if (pathname === '/work') page = <Work />
+  else if (pathname === '/contact') page = <Contact />
+  else if (segments.length === 2 && segments[0] === 'work') page = <CaseStudy slug={segments[1]} />
+  else page = <NotFound />
   return (
     <>
       <Header />
-      <main>
-        <Routes location={loc}>
-          <Route path="/" element={<Home />} /><Route path="/about" element={<About />} /><Route path="/services" element={<Services />} />
-          <Route path="/work" element={<Work />} /><Route path="/work/:slug" element={<CaseStudy />} /><Route path="/contact" element={<Contact />} /><Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
+      <main>{page}</main>
       <footer className="wrap foot"><span>© {new Date().getFullYear()} {site.name}</span><a href={`mailto:${site.email}`}>{site.email}</a></footer>
     </>
   )
